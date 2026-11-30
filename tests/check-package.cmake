@@ -1,0 +1,21 @@
+function(run)
+    execute_process(COMMAND ${ARGV} COMMAND_ERROR_IS_FATAL ANY)
+endfunction()
+
+set(config_args)
+set(ctest_args)
+if(NOT configuration STREQUAL "")
+    set(config_args --config "${configuration}")
+    set(ctest_args -C "${configuration}")
+endif()
+
+set(prefix "${test_directory}/prefix")
+set(consumer_build "${test_directory}/consumer-build")
+run("${CMAKE_COMMAND}" --install "${library_build}" --prefix "${prefix}" ${config_args})
+run("${CMAKE_COMMAND}" -S "${consumer_source}" -B "${consumer_build}"
+    "-DCMAKE_PREFIX_PATH=${prefix}")
+run("${CMAKE_COMMAND}" --build "${consumer_build}" ${config_args})
+if(WIN32)
+    set(ENV{PATH} "${prefix}/${install_bindir};$ENV{PATH}")
+endif()
+run("${CMAKE_CTEST_COMMAND}" --test-dir "${consumer_build}" --output-on-failure ${ctest_args})

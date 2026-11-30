@@ -1,0 +1,10 @@
+@PACKAGE_INIT@
+
+if("@CMAKE_SYSTEM_NAME@" STREQUAL "Linux" AND "@filedialogbridge_library_type@" STREQUAL "STATIC_LIBRARY")
+    include(CMakeFindDependencyMacro)
+    find_dependency(PkgConfig)
+    pkg_check_modules(FILEDIALOGBRIDGE_GIO REQUIRED IMPORTED_TARGET gio-2.0>=2.58)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/filedialogbridgeTargets.cmake")
+check_required_components(filedialogbridge)
